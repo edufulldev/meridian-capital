@@ -1,0 +1,40 @@
+services:
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: meridian-oracle
+
+    ports:
+      - "127.0.0.1:${ORACLE_PORT:-1521}:1521"
+
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${ORACLE_APP_USER}
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD}
+
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+
+    networks:
+      - meridian-network
+
+    restart: unless-stopped
+
+volumes:
+  oracle_data:
+
+networks:
+  meridian-network:
+    name: meridian-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.53.0/24
+          gateway: 10.200.53.1
