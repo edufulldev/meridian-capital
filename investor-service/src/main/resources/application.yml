@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: investor-service
+  mvc:
+    problemdetails:
+      enabled: true
 
   config:
     import: optional:file:./.env[.properties],optional:file:../.env[.properties]
@@ -61,3 +64,14 @@ logging:
     root: INFO
     org.flywaydb: INFO
     com.zaxxer.hikari: INFO
+
+  springdoc:
+    api-docs:
+      enabled: true
+      path: /v3/api-docs
+
+    swagger-ui:
+      enabled: true
+      path: /swagger-ui.html
+      operations-sorter: method
+      tags-sorter: alpha
