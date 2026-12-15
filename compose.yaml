@@ -1,3 +1,4 @@
+
 services:
 
   oracle:
@@ -26,6 +27,35 @@ services:
       - meridian-network
 
     restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: meridian-redis
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - meridian-network
 
 volumes:
   oracle_data:

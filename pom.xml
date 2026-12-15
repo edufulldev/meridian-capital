@@ -33,6 +33,7 @@
 
 	<modules>
 		<module>investor-service</module>
+		<module>market-service</module>
 	</modules>
 
 </project>
