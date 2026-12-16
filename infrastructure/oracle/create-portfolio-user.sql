@@ -1,0 +1,26 @@
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+
+SET VERIFY OFF
+SET ECHO OFF
+
+ALTER SESSION SET CONTAINER = FREEPDB1;
+
+ACCEPT portfolio_password CHAR PROMPT 'Portfolio password: ' HIDE
+
+CREATE USER portfolio_user
+    IDENTIFIED BY "&portfolio_password"
+    DEFAULT TABLESPACE USERS
+    TEMPORARY TABLESPACE TEMP
+    QUOTA 500M ON USERS;
+
+GRANT CREATE SESSION TO portfolio_user;
+GRANT CREATE TABLE TO portfolio_user;
+GRANT CREATE SEQUENCE TO portfolio_user;
+
+UNDEFINE portfolio_password
+
+SELECT username, account_status
+FROM dba_users
+WHERE username = 'PORTFOLIO_USER';
+
+EXIT;
