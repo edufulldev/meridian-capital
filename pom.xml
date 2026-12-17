@@ -35,6 +35,7 @@
 		<module>investor-service</module>
 		<module>market-service</module>
 		<module>portfolio-service</module>
+		<module>order-service</module>
 	</modules>
 
 </project>
