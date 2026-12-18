@@ -45,6 +45,28 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+
+    consumer:
+      group-id: meridian-order-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      ack-mode: record
+
 management:
   endpoints:
     web:
@@ -88,3 +110,11 @@ meridian:
   http:
     connect-timeout: 2s
     read-timeout: 5s
+
+  kafka:
+    topics:
+      order-events: meridian.orders.events
+      order-events-dlt: meridian.orders.events.DLT
+
+  outbox:
+    fixed-delay: 5000

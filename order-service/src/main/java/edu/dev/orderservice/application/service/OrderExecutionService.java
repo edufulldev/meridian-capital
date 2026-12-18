@@ -52,13 +52,20 @@ public class OrderExecutionService {
             }
 
         } catch (RestClientException ex) {
+
             log.error(
-                    "Falha de comunicação durante processamento "
-                            + "da ordem {}. Necessária reconciliação.",
-                    orderId,
-                    ex);
+                    "Saga interrompida. orderId={}, portfolioId={}, "
+                            + "orderType={}, status=PROCESSING. "
+                            + "Reconciliação financeira necessária.",
+                    order.getId(),
+                    order.getPortfolioId(),
+                    order.getOrderType(),
+                    ex
+            );
+
             throw ex;
         }
+
         Order executedOrder = transactionService.execute(orderId);
 
         log.info("Ordem executada com sucesso: {}", orderId);

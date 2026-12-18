@@ -1,0 +1,18 @@
+CREATE TABLE OUTBOX_EVENTS (
+                               ID VARCHAR2(36 CHAR) NOT NULL,
+                               AGGREGATE_ID VARCHAR2(36 CHAR) NOT NULL,
+                               EVENT_TYPE VARCHAR2(50 CHAR) NOT NULL,
+                               PAYLOAD CLOB NOT NULL,
+                               STATUS VARCHAR2(20 CHAR) DEFAULT 'PENDING' NOT NULL,
+                               ATTEMPTS NUMBER(10) DEFAULT 0 NOT NULL,
+                               LAST_ERROR VARCHAR2(1000 CHAR),
+                               CREATED_AT TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+                               PUBLISHED_AT TIMESTAMP(6) WITH TIME ZONE,
+                               CONSTRAINT PK_OUTBOX_EVENTS PRIMARY KEY (ID),
+                               CONSTRAINT CK_OUTBOX_STATUS CHECK (STATUS IN ('PENDING', 'PUBLISHED', 'FAILED')),
+                               CONSTRAINT CK_OUTBOX_ATTEMPTS CHECK (ATTEMPTS >= 0)
+);
+
+CREATE INDEX IDX_OUTBOX_STATUS_CREATED ON OUTBOX_EVENTS (STATUS, CREATED_AT);
+
+CREATE INDEX IDX_OUTBOX_AGGREGATE ON OUTBOX_EVENTS (AGGREGATE_ID);

@@ -1,0 +1,9 @@
+CREATE TABLE PROCESSED_EVENTS (
+                                  EVENT_ID VARCHAR2(36 CHAR) NOT NULL,
+                                  ORDER_ID VARCHAR2(36 CHAR) NOT NULL,
+                                  EVENT_TYPE VARCHAR2(50 CHAR) NOT NULL,
+                                  PROCESSED_AT TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+                                  CONSTRAINT PK_PROCESSED_EVENTS PRIMARY KEY (EVENT_ID)
+);
+
+CREATE INDEX IDX_PROCESSED_ORDER ON PROCESSED_EVENTS (ORDER_ID);

@@ -1,5 +1,8 @@
 package edu.dev.orderservice.application.service;
 
+import edu.dev.orderservice.application.event.OrderEvent;
+import edu.dev.orderservice.application.event.OrderEventType;
+import edu.dev.orderservice.application.port.OutboxEventStore;
 import edu.dev.orderservice.domain.enums.OrderStatus;
 import edu.dev.orderservice.domain.exception.ResourceNotFoundException;
 import edu.dev.orderservice.domain.model.Order;
@@ -19,18 +22,22 @@ public class OrderTransactionService {
 
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository historyRepository;
+    private final OutboxEventStore outboxEventStore;
 
     @Transactional
     public Order create(Order order) {
 
-        Order savedOrder = orderRepository.save(order);
+        Order saved = orderRepository.save(order);
 
         registerHistory(
-                savedOrder,
+                saved,
                 null,
-                "Ordem criada com sucesso");
+                "Ordem criada com sucesso"
+        );
 
-        return savedOrder;
+        outboxEventStore.save(OrderEvent.from(saved, OrderEventType.ORDER_CREATED));
+
+        return saved;
     }
 
     @Transactional
@@ -112,13 +119,33 @@ public class OrderTransactionService {
     private Order saveTransition(
             Order order,
             OrderStatus previousStatus,
-            String reason) {
+            String reason
+    ) {
 
-        Order savedOrder = orderRepository.save(order);
+        Order saved = orderRepository.save(order);
 
-        registerHistory(savedOrder, previousStatus, reason);
+        registerHistory(saved, previousStatus, reason);
 
-        return savedOrder;
+        switch (saved.getStatus()) {
+
+            case EXECUTED -> outboxEventStore.save(
+                    OrderEvent.from(saved, OrderEventType.ORDER_EXECUTED)
+            );
+
+            case CANCELLED -> outboxEventStore.save(
+                    OrderEvent.from(saved, OrderEventType.ORDER_CANCELLED)
+            );
+
+            case REJECTED -> outboxEventStore.save(
+                    OrderEvent.from(saved, OrderEventType.ORDER_REJECTED)
+            );
+
+            default -> {
+
+            }
+        }
+
+        return saved;
     }
 
     private void registerHistory(
